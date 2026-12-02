@@ -1,0 +1,82 @@
+automation:
+  - id: home_pixel_publish
+    alias: Home Pixel - publish dashboard
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        seconds: "/10"
+      - trigger: homeassistant
+        event: start
+    actions:
+      - variables:
+          # Use 1–10 ASCII characters per display label.
+          windows:
+            - {name: Kitchen, entity: binary_sensor.kitchen_window_contact}
+            - {name: Bedroom, entity: binary_sensor.bedroom_window_contact}
+            - {name: Office, entity: binary_sensor.office_window_contact}
+          # Exactly four climate entities, in display order.
+          rooms:
+            - {name: Living, entity: climate.living_room_trv}
+            - {name: Kitchen, entity: climate.kitchen_trv}
+            - {name: Bedroom, entity: climate.bedroom_trv}
+            - {name: Office, entity: climate.office_trv}
+          season_entity: sensor.season
+          unit: C
+          # [] uses light.* automatically. For explicit control, list
+          # individual light entities and any switches that control lighting.
+          lights: []
+          # IDs to omit, for example Zigbee2MQTT light groups.
+          light_exclude: []
+      - action: mqtt.publish
+        data:
+          topic: home/pixel/status/v1
+          qos: 0
+          retain: false
+          payload: >-
+            {%- set stamp = as_timestamp(now()) -%}
+            {%- set season = states(season_entity) -%}
+            {%- set winter = season == 'winter' if season in ['spring', 'summer', 'autumn', 'winter'] else none -%}
+            {%- set w = namespace(open=[], listed=[], unknown=0, overdue=0) -%}
+            {%- for item in windows -%}
+              {%- set status = states(item.entity) -%}
+              {%- if status == 'on' -%}
+                {%- set age = [0, stamp - as_timestamp(states[item.entity].last_changed, stamp)] | max -%}
+                {%- set w.open = w.open + [{'name': item.name[:10], 'age': age}] -%}
+                {%- if winter and age > 600 -%}
+                  {%- set w.overdue = w.overdue + 1 -%}
+                {%- endif -%}
+              {%- elif status != 'off' -%}
+                {%- set w.unknown = w.unknown + 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- for item in (w.open | sort(attribute='age', reverse=true))[:12] -%}
+              {%- set w.listed = w.listed + [{'name': item.name, 'minutes': (item.age // 60) | int}] -%}
+            {%- endfor -%}
+            {%- set r = namespace(rooms=[]) -%}
+            {%- for item in rooms -%}
+              {%- set t = state_attr(item.entity, 'current_temperature') -%}
+              {%- set measured = t | float | round(1) if has_value(item.entity) and is_number(t) else none -%}
+              {%- set r.rooms = r.rooms + [{'name': item.name[:10], 'temperature': measured}] -%}
+            {%- endfor -%}
+            {%- set l = namespace(ids=lights, on=0, unknown=0, total=0) -%}
+            {%- if not lights -%}
+              {%- for entity in states.light if entity.attributes.entity_id is not defined -%}
+                {%- set l.ids = l.ids + [entity.entity_id] -%}
+              {%- endfor -%}
+            {%- endif -%}
+            {%- for entity_id in l.ids | unique | list if entity_id not in light_exclude -%}
+              {%- set l.total = l.total + 1 -%}
+              {%- set status = states(entity_id) -%}
+              {%- if status == 'on' -%}
+                {%- set l.on = l.on + 1 -%}
+              {%- elif status != 'off' -%}
+                {%- set l.unknown = l.unknown + 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ {
+              'v': 1, 'winter': winter, 'overdue': w.overdue,
+              'windows_open': w.open | length, 'windows_unknown': w.unknown if windows else 1,
+              'windows': w.listed,
+              'lights_on': l.on, 'lights_unknown': l.unknown if l.total else 1,
+              'rooms': r.rooms, 'unit': unit
+            } | to_json }}

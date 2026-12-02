@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14131c">
+  <title>Home Pixel · Dashboard Preview</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="mark" aria-hidden="true"></span> Home Pixel</div>
+      <a class="download" href="home-pixel.zip" download>Download project <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="board">WAVESHARE ESP32-C6-LCD-1.47</p>
+      <h1>Choose your dashboard.</h1>
+      <p>Three pixel-art views for your Home Assistant display.</p>
+    </div>
+    <div class="controls">
+      <div class="scenarios" role="group" aria-label="Sample scenario">
+        <button type="button" data-scenario="winter" aria-pressed="true">Winter alert</button>
+        <button type="button" data-scenario="fresh" aria-pressed="false">Newly open</button>
+        <button type="button" data-scenario="cold" aria-pressed="false">Cold room</button>
+        <button type="button" data-scenario="leaving" aria-pressed="false">Leaving home</button>
+        <button type="button" data-scenario="clear" aria-pressed="false">All clear</button>
+        <button type="button" data-scenario="partial" aria-pressed="false">Sensor missing</button>
+        <button type="button" data-scenario="offline" aria-pressed="false">Data stale</button>
+      </div>
+      <p class="resolution">SAMPLE DATA <span>·</span> 172 × 320 PX</p>
+    </div>
+    <div class="gallery" role="group" aria-label="Dashboard designs">
+      <button class="design night" type="button" data-theme="night" aria-pressed="true">
+        <span class="stage">
+          <span class="bezel"><img src="screens/night-winter.png" width="172" height="320" alt="Night Shift preview"></span>
+        </span>
+        <span class="caption">
+          <span>
+            <span class="name">Night Shift</span>
+            <span class="description">Midnight blue with stacked readings</span>
+          </span>
+          <span class="radio" aria-hidden="true"></span>
+        </span>
+      </button>
+      <button class="design pocket" type="button" data-theme="pocket" aria-pressed="false">
+        <span class="stage">
+          <span class="bezel"><img src="screens/pocket-winter.png" width="172" height="320" alt="Pocket House preview"></span>
+        </span>
+        <span class="caption">
+          <span>
+            <span class="name">Pocket House</span>
+            <span class="description">Warm cream with four room tiles</span>
+          </span>
+          <span class="radio" aria-hidden="true"></span>
+        </span>
+      </button>
+      <button class="design arcade" type="button" data-theme="arcade" aria-pressed="false">
+        <span class="stage">
+          <span class="bezel"><img src="screens/arcade-winter.png" width="172" height="320" alt="Exit Arcade preview"></span>
+        </span>
+        <span class="caption">
+          <span>
+            <span class="name">Exit Arcade</span>
+            <span class="description">Plum with high-contrast status colors</span>
+          </span>
+          <span class="radio" aria-hidden="true"></span>
+        </span>
+      </button>
+    </div>
+    <footer>
+      <p id="scenario-note" aria-live="polite">Kitchen window open 16 minutes. Bedroom 16.8°C. Three lights on.</p>
+      <p>On the board, tap <kbd>BOOT</kbd> to change designs.</p>
+    </footer>
+  </main>
+</body>
+</html>
