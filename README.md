@@ -37,6 +37,20 @@ Tap **BOOT** after the device starts to cycle through the designs. The board sav
 
 4. Check the configuration under **Developer tools → YAML**, then restart Home Assistant. Under **Settings → Devices & services → MQTT → Configure**, use **Listen to a topic** on `home/pixel/status/v1`. A JSON snapshot should appear within 10 seconds. [Home Assistant packages](https://www.home-assistant.io/docs/configuration/packages/) · [Home Assistant MQTT](https://www.home-assistant.io/integrations/mqtt/)
 
+### Set room temperature thresholds
+
+The sample bedroom accepts 16°C from 22:00 until 07:00 in Home Assistant's local time. Change the hours under that room's `night` settings to match your heating schedule. The schedule covers midnight when the start time is later than the end time.
+
+```yaml
+- name: Bedroom
+  entity: climate.bedroom_trv
+  night: {start: "22:00", end: "07:00", cold_below_c: 16}
+```
+
+Add `cold_below_c` directly to a room to set its regular threshold. Add a `night` block to override it during those hours. Write thresholds in Celsius, even when the display uses Fahrenheit. A reading equal to a configured threshold is accepted. Rooms without an active override use the default 18°C rule.
+
+To upgrade an installation, transfer your entity IDs and other settings into the updated Home Assistant package, restart Home Assistant, then upload the updated firmware. The package publishes thresholds for the display and leaves TRV schedules under Home Assistant's control.
+
 ## Build and flash
 
 1. Copy `include/secrets.example.h` to `include/secrets.h`. Set the Wi‑Fi SSID and password, the broker's LAN IP or DNS name, and the MQTT credentials. The example uses MQTT over TCP on port 1883 for a trusted LAN. If your broker supports topic ACLs, the board's account only needs subscribe access to `home/pixel/status/v1`. Keep `include/secrets.h` local. The build stores these credentials in the firmware image.
@@ -55,7 +69,7 @@ Tap **BOOT** after the device starts to cycle through the designs. The board sav
 ## Read the display
 
 - **Open windows in winter** appear first, with the longest-open window and its elapsed time. After more than 600 seconds, the banner changes to **Close window** on the next 10-second update. If more are open, the names of up to 11 others rotate in the banner while the longest-open window stays visible. Outside winter, open windows appear in a smaller row.
-- **Cold rooms** are highlighted in the temperature readings. A room qualifies when it is at or below 18°C and at least 2°C colder than the median of the other measured rooms, with at least two other readings available. Fahrenheit uses equivalent thresholds. The coldest qualifying room takes the top spot when there is no winter window alert. You can change both thresholds in `src/dashboard.cpp`.
+- **Cold rooms** are highlighted when they cross their active threshold and are at least 2°C colder than the median of the other measured rooms. At least two other readings are needed. The default rule includes 18°C. Fahrenheit uses equivalent thresholds. The coldest qualifying room takes the top spot when there is no winter window alert.
 - **Lights and temperatures** fill the screen when there is no winter window or cold-room alert. The lights-on count stays in a smaller row during an alert. A missing measured TRV value appears as dashes. Missing light or window states show a check message or a question mark next to the known count.
 - **Connection** shows a short status message and hides readings if the connection drops or Home Assistant stops publishing for 35 seconds. MQTT snapshots are sent without retention and the board ignores retained copies.
 

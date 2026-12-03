@@ -4,6 +4,7 @@ const descriptions = {
   winter: "Kitchen window open 16 minutes. Bedroom 16.8°C. Three lights on.",
   fresh: "Kitchen window open for 2 minutes in winter. Three lights on.",
   cold: "Bedroom 16.8°C. The other rooms are around 20°C. Three lights on.",
+  "night-setback": "At night the bedroom can be 16°C while the other rooms stay around 20°C.",
   leaving: "Windows closed. 3 lights are still on.",
   clear: "All windows closed and all lights off.",
   partial: "A window sensor, a light, and the bedroom temperature are unavailable.",

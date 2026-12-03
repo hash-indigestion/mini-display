@@ -21,7 +21,9 @@ int main(int argc, char **argv) {
     base.winter = true;
 
     const char *themes[] = {"night", "pocket", "arcade"};
-    const char *scenarios[] = {"winter", "fresh", "cold", "leaving", "clear", "partial", "offline"};
+    const char *scenarios[] = {
+        "winter", "fresh", "cold", "night-setback", "leaving", "clear", "partial", "offline"
+    };
     std::array<uint16_t, width * height> pixels{};
     for (unsigned theme = 0; theme < 3; ++theme) {
         for (const std::string scenario : scenarios) {
@@ -48,6 +50,9 @@ int main(int argc, char **argv) {
             } else if (scenario == "cold") {
                 state.rooms[2].temperature = 16.8f;
                 state.lightsOn = 3;
+            } else if (scenario == "night-setback") {
+                state.rooms[2].temperature = 16.0f;
+                state.rooms[2].coldBelowCelsius = 16.0f;
             } else if (scenario == "leaving") {
                 state.lightsOn = 3;
                 state.winter = false;

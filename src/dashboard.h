@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 
 namespace home_pixel {
 
@@ -19,6 +20,7 @@ struct Room {
     char name[labelLength + 1] = {};
     float temperature = 0;
     bool available = false;
+    std::optional<float> coldBelowCelsius;
 };
 
 struct OpenWindow {

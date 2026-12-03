@@ -86,6 +86,12 @@ bool parseSnapshot(const uint8_t *payload, std::size_t length, Snapshot &snapsho
         auto &room = next.rooms[i++];
         const auto *value = field(item, "temperature");
         if (!copyLabel(field(item, "name"), room.name)) return false;
+        const auto *coldBelow = field(item, "cold_below_c");
+        if (coldBelow) {
+            if (!cJSON_IsNumber(coldBelow) || !std::isfinite(coldBelow->valuedouble) ||
+                coldBelow->valuedouble < -150 || coldBelow->valuedouble > 150) return false;
+            room.coldBelowCelsius = static_cast<float>(coldBelow->valuedouble);
+        }
         if (cJSON_IsNull(value)) continue;
         if (!cJSON_IsNumber(value) || !std::isfinite(value->valuedouble) ||
             value->valuedouble < -150 || value->valuedouble > 200) return false;

@@ -18,7 +18,9 @@ automation:
           rooms:
             - {name: Living, entity: climate.living_room_trv}
             - {name: Kitchen, entity: climate.kitchen_trv}
-            - {name: Bedroom, entity: climate.bedroom_trv}
+            - name: Bedroom
+              entity: climate.bedroom_trv
+              night: {start: "22:00", end: "07:00", cold_below_c: 16}
             - {name: Office, entity: climate.office_trv}
           season_entity: sensor.season
           unit: C
@@ -33,7 +35,9 @@ automation:
           qos: 0
           retain: false
           payload: >-
-            {%- set stamp = as_timestamp(now()) -%}
+            {%- set local_now = now() -%}
+            {%- set stamp = as_timestamp(local_now) -%}
+            {%- set local_time = local_now.strftime('%H:%M') -%}
             {%- set season = states(season_entity) -%}
             {%- set winter = season == 'winter' if season in ['spring', 'summer', 'autumn', 'winter'] else none -%}
             {%- set w = namespace(open=[], listed=[], unknown=0, overdue=0) -%}
@@ -56,7 +60,21 @@ automation:
             {%- for item in rooms -%}
               {%- set t = state_attr(item.entity, 'current_temperature') -%}
               {%- set measured = t | float | round(1) if has_value(item.entity) and is_number(t) else none -%}
-              {%- set r.rooms = r.rooms + [{'name': item.name[:10], 'temperature': measured}] -%}
+              {%- set room = {'name': item.name[:10], 'temperature': measured} -%}
+              {%- set cold_below = item.cold_below_c | default(none) -%}
+              {%- if item.night is mapping and item.night.start is string and item.night.end is string -%}
+                {%- set start = item.night.start -%}
+                {%- set end = item.night.end -%}
+                {%- set in_night = (local_time >= start or local_time < end) if start > end
+                    else start <= local_time < end -%}
+                {%- if in_night -%}
+                  {%- set cold_below = item.night.cold_below_c | default(cold_below) -%}
+                {%- endif -%}
+              {%- endif -%}
+              {%- if is_number(cold_below) -%}
+                {%- set room = dict(room, cold_below_c=cold_below | float | round(2)) -%}
+              {%- endif -%}
+              {%- set r.rooms = r.rooms + [room] -%}
             {%- endfor -%}
             {%- set l = namespace(ids=lights, on=0, unknown=0, total=0) -%}
             {%- if not lights -%}

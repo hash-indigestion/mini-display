@@ -204,7 +204,6 @@ struct ColdRooms {
 ColdRooms compareRooms(const Snapshot &snapshot) {
     ColdRooms result;
     const bool fahrenheit = snapshot.unit == 'F';
-    const float limit = fahrenheit ? coldRoomMaxCelsius * 1.8f + 32.0f : coldRoomMaxCelsius;
     const float gap = fahrenheit ? coldRoomGapCelsius * 1.8f : coldRoomGapCelsius;
     // The MQTT snapshot rounds temperatures to tenths. Allow for float subtraction
     // around the threshold without rounding away a whole displayed increment.
@@ -212,7 +211,13 @@ ColdRooms compareRooms(const Snapshot &snapshot) {
 
     for (std::size_t i = 0; i < roomCount; ++i) {
         const auto &room = snapshot.rooms[i];
-        if (!room.available || room.temperature > limit + tolerance) continue;
+        if (!room.available) continue;
+        const float limitCelsius = room.coldBelowCelsius.value_or(coldRoomMaxCelsius);
+        const float limit = fahrenheit ? limitCelsius * 1.8f + 32.0f : limitCelsius;
+        const bool belowLimit = room.coldBelowCelsius
+            ? room.temperature < limit - tolerance
+            : room.temperature <= limit + tolerance;
+        if (!belowLimit) continue;
 
         float peers[roomCount - 1];
         std::size_t count = 0;
