@@ -53,6 +53,8 @@ To upgrade an installation, transfer your entity IDs and other settings into the
 
 ## Build and flash
 
+The display is oriented for mounting with the USB cable coming in from above.
+
 1. Copy `include/secrets.example.h` to `include/secrets.h`. Set the Wi‑Fi SSID and password, the broker's LAN IP or DNS name, and the MQTT credentials. The example uses MQTT over TCP on port 1883 for a trusted LAN. If your broker supports topic ACLs, the board's account only needs subscribe access to `home/pixel/status/v1`. Keep `include/secrets.h` local. The build stores these credentials in the firmware image.
 2. Connect the board with a USB data cable. Open the project in PlatformIO and select **Upload**, or run these commands from the project directory with PlatformIO Core installed.
 

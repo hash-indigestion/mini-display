@@ -68,6 +68,7 @@ esp_err_t initPanel() {
     ESP_RETURN_ON_ERROR(esp_lcd_new_panel_st7789(io, &model, &panel), tag, "ST7789 init");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_reset(panel), tag, "LCD reset");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_init(panel), tag, "LCD start");
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_mirror(panel, true, true), tag, "LCD 180-degree rotation");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_invert_color(panel, true), tag, "LCD inversion");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_set_gap(panel, xOffset, 0), tag, "LCD offset");
     return esp_lcd_panel_disp_on_off(panel, true);
